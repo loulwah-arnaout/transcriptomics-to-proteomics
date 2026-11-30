@@ -1,0 +1,8 @@
+cptac
+joblib
+numpy
+pandas
+scikit-learn
+scipy
+requests
+tqdm
