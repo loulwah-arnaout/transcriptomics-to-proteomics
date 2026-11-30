@@ -1,46 +1,44 @@
 # Relating Transcriptomics to Protein Abundance
 
-This repository contains the scripts, processed data, and trained models used in the manuscript
+Code accompanying the published paper:
 
-*Relating Transcriptomics to Protein Abundance Reveals Self-Driven vs. Interactor-Driven Proteins*
+**Arnaout, L., Helms, V., & Papazian, A. (2026).** [Relating Transcriptomics to Protein Abundance Reveals Self-Driven vs. Interactor-Driven Proteins](https://doi.org/10.1002/pro.70806). *Protein Science*.
 
-The repository includes:
+This repository contains the linear regression training script and Python dependencies used to predict protein abundance from transcriptomic data and protein–protein interaction (PPI) networks across 10 CPTAC cancer cohorts.
 
-* `download_and_preprocess_data.py`: downloads the CPTAC transcriptomic and proteomic datasets using the `cptac` Python package and performs the preprocessing described in the manuscript.
-* `data/cptac_dataframes/`: processed transcriptomic and proteomic CPTAC data produced by `download_and_preprocess_data.py`.
-* `data/gene_files_STRING800/`: gene-specific input files used to train the models reported in the manuscript.
-* `data/genes_analyzed.txt`: list of the 5,447 genes included in the analysis.
-* `train_linear_models.py`: trains one linear regression model per gene, performs 5-fold cross-validation, computes coefficient p-values and bootstrap confidence intervals, and saves the trained models.
-* `models/`: trained linear regression models for all genes, produced by running `train_linear_models.py` on the gene-specific input files.
-* `requirements.txt`: packages needed to run the scripts.
+The complete published archive, including processed data, gene-specific input files, and trained models, is available on [Zenodo](https://doi.org/10.5281/zenodo.21417532).
 
+## Repository contents
+
+- `train_linear_models.py`: Trains gene-specific linear regression models, performs 5-fold cross-validation, computes coefficient p-values and bootstrap confidence intervals, and saves trained models.
+- `requirements.txt`: Python packages required to run the script.
 
 ## Data
 
-The original CPTAC data are publicly available through the `cptac` Python package. Running
+The processed CPTAC transcriptomic and proteomic datasets are available in the Zenodo archive under `data/cptac_dataframes/`.
 
-```bash
-python download_and_preprocess_data.py
+The gene-specific model inputs are provided under `data/gene_files_STRING800/`, with the list of 5,447 analyzed genes in `data/genes_analyzed.txt`.
 
-downloads the data and reproduces the preprocessing described in the manuscript. The processed data used in this study are also provided in the `data/cptac_dataframes` directory.
+For each target gene, the input files contain:
 
-## Gene-specific input files
+- The transcript abundance of the target gene
+- Transcript abundances of its STRING interaction partners
+- Cancer type and disease status (tumor or normal)
+- The corresponding protein abundance as the response variable
 
-The regression models are trained on gene-specific input files provided under `data/gene_files_STRING800/`. These are the input files used for the analyses reported in the manuscript and are provided for ease of model training.
-
-For each target gene, the corresponding input file contains:
-
-* the transcript abundance of the target gene,
-* the transcript abundances of its STRING interaction partners,
-* cancer type,
-* disease status (tumor or normal, derived from the CPTAC sample identifier),
-* the corresponding protein abundance, used as the response variable.
-
-Input files are provided for the 5,447 genes included in the analysis, which are listed in `data/genes_analyzed.txt`. Interaction partners were retrieved using the STRING `interaction_partners` API endpoint for human proteins (taxon 9606), with a minimum combined interaction score of 800, and were restricted to genes within this analysis set.
+Interaction partners were retrieved using the STRING API for human proteins (taxon 9606), with a minimum combined interaction score of 800, and restricted to genes within the analysis set.
 
 ## Model training
 
-The regression models can then be trained using
+Install the required Python packages:
+
+```bash
+pip install -r requirements.txt
+```
+
+Download the gene-specific input files from [Zenodo](https://doi.org/10.5281/zenodo.21417532) and place them under `data/gene_files_STRING800/`.
+
+Run the training script:
 
 ```bash
 python train_linear_models.py \
@@ -51,8 +49,12 @@ python train_linear_models.py \
 
 To exclude each gene's own transcript from the predictors, add the `--drop_self` flag.
 
-For each gene, the script performs 5-fold cross-validation and reports the Pearson correlation between observed and predicted protein abundance. The model is subsequently fitted to the full dataset to obtain regression coefficients, coefficient p-values, and bootstrap confidence intervals. The fitted models are saved in the specified model directory.
+For each gene, the script performs 5-fold cross-validation and reports the Pearson correlation between observed and predicted protein abundance. The model is subsequently fitted to the full dataset to obtain regression coefficients, coefficient p-values, and bootstrap confidence intervals.
 
-## Citation
+The trained models reported in the paper are also available directly from the Zenodo archive under `models/`.
 
-If you use these scripts, processed data, or trained models, please cite the associated manuscript.
+## Citation and license
+
+If you use these materials, please cite the [associated publication](https://doi.org/10.1002/pro.70806).
+
+The published research materials are archived on [Zenodo](https://doi.org/10.5281/zenodo.21417532) under the [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/).
